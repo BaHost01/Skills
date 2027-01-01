@@ -1,14 +1,28 @@
 # Roblox Studio Skill Suite
 
-A modular, model-independent engineering toolkit for Claude Code and other coding agents. Includes 20 domain skills, six restricted review agents, a Luau rule, a master maintenance prompt, and a suite validator.
+A Roblox engineering toolkit with 20 domain skills, six review agents, a scoped Luau rule, a master maintenance prompt, and safe local packaging for Gemini CLI, ChatGPT Projects and Claude Code.
 
-## Install
+## Install and use
 
-Clone or download this repository. Copy the contents of `.claude/` into your game's existing `.claude/` directory **without replacing existing custom files**. Merge the root CLAUDE.md guidance if your project already has one. Restart or reload the agent and check that skills are discovered. Configure Studio MCP separately using the official setup instructions; Blender MCP is optional. No external service, token, or plugin is installed automatically.
+Preview a Gemini CLI install into an existing game project:
 
-## Use
+```bash
+python3 scripts/suite.py install --ai gemini --target /path/to/your/game --dry-run
+```
 
-Invoke a skill explicitly (for example `/roblox-combat-and-hitboxes`) or ask your agent to select it by scope. For multi-domain work, begin with `/roblox-subagent-orchestrator`. For maintenance or expansion, use [the master prompt](prompts/ROBLOX-STUDIO-MASTER.md).
+Apply after checking the planned paths:
+
+```bash
+python3 scripts/suite.py install --ai gemini --target /path/to/your/game --apply
+```
+
+Use `--ai claude` for Claude Code or `--ai chatgpt` to prepare a local upload bundle for ChatGPT Projects. ChatGPT's profile does not connect to the ChatGPT app or auto-load the local folder. Upload selected skill files and the project instructions, or generate a single prompt file:
+
+```bash
+python3 scripts/suite.py pack combat-and-hitboxes security-hardening --task "Build a private-place melee prototype" --max-chars 18000 > roblox-task.md
+```
+
+The installer previews by default, writes only missing files with `--apply`, and stops before writing if a destination conflict or symlink is found. Use `--skills-only` to skip project instructions and supporting files. See [AI support and install paths](docs/AI-AGENTS.md).
 
 ## Skill catalog
 
@@ -35,8 +49,15 @@ Invoke a skill explicitly (for example `/roblox-combat-and-hitboxes`) or ask you
 
 ## Quality checks
 
-Run `python3 scripts/validate_suite.py` from the repository root (Python 3.9+, standard library only). This validates structural contracts, not Roblox runtime behavior. See [verification](docs/VERIFICATION.md), [routing](docs/ROUTING.md), and [sources](docs/SOURCES.md).
+Run from the repository root:
 
-## Status
+```bash
+python3 scripts/validate_suite.py
+python3 -m unittest discover -s tests
+```
 
-Initial implementation: static guidance and local audit utilities. Studio, Blender, device, and production tests must be performed in the target environment. No claims of production certification are made. License: see LICENSE.
+These checks validate suite structure and installer safety. They do not certify a live Roblox experience. See [verification](docs/VERIFICATION.md), [routing](docs/ROUTING.md), [AI support](docs/AI-AGENTS.md), and [research sources](docs/SOURCES.md).
+
+## Scope and status
+
+Only Gemini CLI, ChatGPT Projects and Claude Code are supported targets. The repository contains authoring guidance and local packaging utilities. Studio, device, Blender and live-service checks require their actual target environments. No production certification is claimed. License: see [LICENSE](LICENSE).
